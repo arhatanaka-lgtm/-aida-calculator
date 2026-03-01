@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIDA — Artificial Intelligence Dystocia Algorithm</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d45;
+    --green: #22c55e;
+    --green-dim: #166534;
+    --green-glow: rgba(34,197,94,0.15);
+    --yellow: #eab308;
+    --yellow-dim: #713f12;
+    --yellow-glow: rgba(234,179,8,0.15);
+    --red: #ef4444;
+    --red-dim: #7f1d1d;
+    --red-glow: rgba(239,68,68,0.15);
+    --blue: #3b82f6;
+    --blue-glow: rgba(59,130,246,0.12);
+    --text: #e2e8f0;
+    --text-muted: #64748b;
+    --text-dim: #94a3b8;
+    --accent: #38bdf8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  header {
+    margin-bottom: 48px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 32px;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .logo-area h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 5vw, 42px);
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1;
+    background: linear-gradient(135deg, #e2e8f0 0%, #38bdf8 60%, #818cf8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .logo-area .subtitle {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.3);
+    color: #fca5a5;
+    padding: 6px 14px;
+    border-radius: 4px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: #ef4444;
+    border-radius: 50%;
+    animation: pulse-dot 2s infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .header-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    max-width: 680px;
+  }
+
+  /* REFERENCE BOX */
+  .ref-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    padding: 14px 18px;
+    border-radius: 6px;
+    margin-bottom: 36px;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+    line-height: 1.7;
+  }
+
+  .ref-box strong { color: var(--text-dim); }
+
+  /* SECTION LABELS */
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* PARAMETERS GRID */
+  .params-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+
+  .param-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .param-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+
+  .param-card.zone-green { border-color: var(--green); box-shadow: 0 0 20px var(--green-glow); }
+  .param-card.zone-green::before { background: var(--green-glow); opacity: 1; }
+  .param-card.zone-yellow { border-color: var(--yellow); box-shadow: 0 0 20px var(--yellow-glow); }
+  .param-card.zone-yellow::before { background: var(--yellow-glow); opacity: 1; }
+  .param-card.zone-red { border-color: var(--red); box-shadow: 0 0 20px var(--red-glow); }
+  .param-card.zone-red::before { background: var(--red-glow); opacity: 1; }
+
+  .param-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+
+  .param-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--text);
+  }
+
+  .param-fullname {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+
+  .zone-indicator {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background 0.3s, box-shadow 0.3s;
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+
+  .zone-green .zone-indicator { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .zone-yellow .zone-indicator { background: var(--yellow); box-shadow: 0 0 8px var(--yellow); }
+  .zone-red .zone-indicator { background: var(--red); box-shadow: 0 0 8px var(--red); }
+
+  .param-input-wrap {
+    position: relative;
+    margin-bottom: 10px;
+  }
+
+  .param-input {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 44px 10px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+    -moz-appearance: textfield;
+  }
+
+  .param-input::-webkit-inner-spin-button,
+  .param-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  .param-input:focus { border-color: var(--accent); }
+
+  .param-unit {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .cutoff-info {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+    line-height: 1.6;
+  }
+
+  .cutoff-info .c-green { color: var(--green); }
+  .cutoff-info .c-yellow { color: var(--yellow); }
+  .cutoff-info .c-red { color: var(--red); }
+
+  .zone-label {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 3px;
+    margin-top: 8px;
+    font-weight: 500;
+    background: rgba(255,255,255,0.05);
+    color: var(--text-muted);
+    transition: all 0.3s;
+  }
+
+  .zone-green .zone-label { background: rgba(34,197,94,0.15); color: var(--green); }
+  .zone-yellow .zone-label { background: rgba(234,179,8,0.15); color: var(--yellow); }
+  .zone-red .zone-label { background: rgba(239,68,68,0.15); color: var(--red); }
+
+  /* ASYNCLITISM TYPE */
+  .asyncl-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 36px;
+  }
+
+  .asyncl-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 1px;
+  }
+
+  .asyncl-options {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .asyncl-btn {
+    flex: 1;
+    min-width: 100px;
+    padding: 10px 16px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .asyncl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .asyncl-btn.active { background: rgba(56,189,248,0.1); border-color: var(--accent); color: var(--accent); }
+
+  /* RESULT PANEL */
+  .result-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 28px;
+    transition: all 0.4s;
+    opacity: 0.4;
+    min-height: 180px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .result-panel.active { opacity: 1; }
+
+  .result-panel.class-0 { border-color: var(--green); box-shadow: 0 0 40px var(--green-glow); }
+  .result-panel.class-4 { border-color: var(--red); box-shadow: 0 0 40px var(--red-glow); }
+  .result-panel.class-3 { border-color: var(--red); box-shadow: 0 0 20px var(--red-glow); }
+  .result-panel.class-1,
+  .result-panel.class-2 { border-color: var(--yellow); box-shadow: 0 0 20px var(--yellow-glow); }
+
+  .result-main {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .class-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 80px;
+    font-weight: 800;
+    line-height: 1;
+    min-width: 80px;
+  }
+
+  .result-info {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .result-class-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .result-prediction {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .result-desc {
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  /* CONFIDENCE BARS */
+  .confidence-section {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .conf-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+  }
+
+  .conf-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .conf-bar-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    min-width: 30px;
+    text-align: right;
+  }
+
+  .conf-bar-track {
+    flex: 1;
+    height: 8px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .conf-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.6s ease;
+    width: 0%;
+  }
+
+  .conf-bar-fill.rf { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+  .conf-bar-fill.svm { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+  .conf-bar-fill.mlp { background: linear-gradient(90deg, #ec4899, #f472b6); }
+
+  .conf-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    min-width: 40px;
+    text-align: right;
+  }
+
+  /* SUMMARY CHIPS */
+  .summary-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 36px;
+  }
+
+  .summary-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    transition: all 0.3s;
+  }
+
+  .summary-chip .chip-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: all 0.3s;
+  }
+
+  .summary-chip.green .chip-dot { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .summary-chip.yellow .chip-dot { background: var(--yellow); box-shadow: 0 0 6px var(--yellow); }
+  .summary-chip.red .chip-dot { background: var(--red); box-shadow: 0 0 6px var(--red); }
+
+  .summary-chip .chip-name { color: var(--text-dim); }
+
+  /* DISCLAIMER */
+  .disclaimer {
+    background: rgba(234,179,8,0.06);
+    border: 1px solid rgba(234,179,8,0.2);
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-size: 11px;
+    color: #a16207;
+    line-height: 1.7;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .disclaimer strong { color: #ca8a04; display: block; margin-bottom: 4px; letter-spacing: 1px; text-transform: uppercase; }
+
+  /* CLINICAL CONTEXT BOX */
+  .clinical-context {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 28px;
+    display: none;
+  }
+
+  .clinical-context.show { display: block; }
+
+  .clinical-context h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .clinical-context ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .clinical-context li {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    padding-left: 16px;
+    position: relative;
+  }
+
+  .clinical-context li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 11px;
+  }
+
+  /* RESET BTN */
+  .btn-reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 16px;
+  }
+
+  .btn-reset:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* FOOTER */
+  footer {
+    margin-top: 60px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    line-height: 1.8;
+    letter-spacing: 0.5px;
+  }
+
+  /* ANIMATE IN */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .param-card { animation: fadeUp 0.4s ease both; }
+  .param-card:nth-child(1) { animation-delay: 0.05s; }
+  .param-card:nth-child(2) { animation-delay: 0.10s; }
+  .param-card:nth-child(3) { animation-delay: 0.15s; }
+  .param-card:nth-child(4) { animation-delay: 0.20s; }
+
+  @media (max-width: 600px) {
+    .params-grid { grid-template-columns: 1fr 1fr; }
+    .result-main { flex-direction: column; gap: 12px; }
+    .class-number { font-size: 56px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-top">
+      <div class="logo-area">
+        <h1>AIDA</h1>
+        <div class="subtitle">Artificial Intelligence Dystocia Algorithm</div>
+      </div>
+      <div class="badge">Research Tool Only</div>
+    </div>
+    <p class="header-desc">
+      Classificador de distocia intraparto baseado em 4 parâmetros geométricos ultrassonográficos.
+      Insira os valores medidos para obter a Classe AIDA e a predição de desfecho do parto.
+    </p>
+  </header>
+
+  <!-- REFERENCE -->
+  <div class="ref-box">
+    <strong>Fonte:</strong> Malvasi A, Malgieri LE et al. <em>AIDA (Artificial Intelligence Dystocia Algorithm) in Prolonged Dystocic Labor: Focus on Asynclitism Degree.</em> J. Imaging 2024, 10, 194. &nbsp;|&nbsp;
+    <strong>AIDA 1:</strong> J. Imaging 2024, 10, 107 &nbsp;|&nbsp;
+    <strong>Ensaio prospectivo registrado:</strong> NCT06664112
+  </div>
+
+  <!-- PARÂMETROS -->
+  <div class="section-label">01 — Parâmetros Geométricos</div>
+
+  <div class="params-grid">
+
+    <!-- AD -->
+    <div class="param-card" id="card-AD">
+      <div class="param-header">
+        <div>
+          <div class="param-name">AD</div>
+          <div class="param-fullname">Grau de Assinclitismo</div>
+        </div>
+        <div class="zone-indicator"></div>
+      </div>
+      <div class="param-input-wrap">
+        <input type="number" class="param-input" id="input-AD" placeholder="—" min="0" max="150" step="0.5">
+        <span class="param-unit">mm</span>
+      </div>
+      <div class="cutoff-info">
+        <span class="c-green">Verde</span> &lt; 65,5 mm<br>
+        <span class="c-yellow">Amarelo</span> 65,5–70,5 mm<br>
+        <span class="c-red">Vermelho</span> ≥ 70,5 mm
+      </div>
+      <div class="zone-label" id="label-AD">—</div>
+    </div>
+
+    <!-- AoP -->
+    <div class="param-card" id="card-AoP">
+      <div class="param-header">
+        <div>
+          <div class="param-name">AoP</div>
+          <div class="param-fullname">Ângulo de Progressão</div>
+        </div>
+        <div class="zone-indicator"></div>
+      </div>
+      <div class="param-input-wrap">
+        <input type="number" class="param-input" id="input-AoP" placeholder="—" min="0" max="270" step="0.5">
+        <span class="param-unit">°</span>
+      </div>
+      <div class="cutoff-info">
+        <span class="c-green">Verde</span> 101,5°–144,5°<br>
+        <span class="c-yellow">Amarelo</span> zona limítrofe<br>
+        <span class="c-red">Vermelho</span> &lt;101,5° ou ≥144,5°
+      </div>
+      <div class="zone-label" id="label-AoP">—</div>
+    </div>
+
+    <!-- HSD -->
+    <div class="param-card" id="card-HSD">
+      <div class="param-header">
+        <div>
+          <div class="param-name">HSD</div>
+          <div class="param-fullname">Distância Cabeça–Sínfise</div>
+        </div>
+        <div class="zone-indicator"></div>
+      </div>
+      <div class="param-input-wrap">
+        <input type="number" class="param-input" id="input-HSD" placeholder="—" min="0" max="100" step="0.5">
+        <span class="param-unit">mm</span>
+      </div>
+      <div class="cutoff-info">
+        <span class="c-green">Verde</span> &lt; 19,5 mm<br>
+        <span class="c-yellow">Amarelo</span> zona limítrofe<br>
+        <span class="c-red">Vermelho</span> ≥ 19,5 mm
+      </div>
+      <div class="zone-label" id="label-HSD">—</div>
+    </div>
+
+    <!-- MLA -->
+    <div class="param-card" id="card-MLA">
+      <div class="param-header">
+        <div>
+          <div class="param-name">MLA</div>
+          <div class="param-fullname">Ângulo de Linha Média</div>
+        </div>
+        <div class="zone-indicator"></div>
+      </div>
+      <div class="param-input-wrap">
+        <input type="number" class="param-input" id="input-MLA" placeholder="—" min="0" max="180" step="0.5">
+        <span class="param-unit">°</span>
+      </div>
+      <div class="cutoff-info">
+        <span class="c-green">Verde</span> ≤ 45°<br>
+        <span class="c-yellow">Amarelo</span> 45°–65°<br>
+        <span class="c-red">Vermelho</span> &gt; 65°
+      </div>
+      <div class="zone-label" id="label-MLA">—</div>
+    </div>
+
+  </div>
+
+  <!-- ASYNCLITISM TYPE -->
+  <div class="asyncl-section">
+    <div class="asyncl-label">Tipo de Assinclitismo (secundário ao grau — informativo)</div>
+    <div class="asyncl-options">
+      <button class="asyncl-btn" id="btn-ant" onclick="setAsynclitism('anterior')">Anterior</button>
+      <button class="asyncl-btn" id="btn-post" onclick="setAsynclitism('posterior')">Posterior</button>
+      <button class="asyncl-btn" id="btn-none" onclick="setAsynclitism('none')">Não avaliado</button>
+    </div>
+  </div>
+
+  <!-- SUMMARY CHIPS -->
+  <div class="section-label">02 — Status dos Parâmetros</div>
+  <div class="summary-row" id="summary-row">
+    <div class="summary-chip" id="chip-AD">
+      <div class="chip-dot"></div>
+      <span class="chip-name">AD</span>
+      <span id="chip-AD-val">—</span>
+    </div>
+    <div class="summary-chip" id="chip-AoP">
+      <div class="chip-dot"></div>
+      <span class="chip-name">AoP</span>
+      <span id="chip-AoP-val">—</span>
+    </div>
+    <div class="summary-chip" id="chip-HSD">
+      <div class="chip-dot"></div>
+      <span class="chip-name">HSD</span>
+      <span id="chip-HSD-val">—</span>
+    </div>
+    <div class="summary-chip" id="chip-MLA">
+      <div class="chip-dot"></div>
+      <span class="chip-name">MLA</span>
+      <span id="chip-MLA-val">—</span>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="section-label">03 — Classificação AIDA</div>
+
+  <div class="result-panel" id="result-panel">
+    <div class="result-main">
+      <div class="class-number" id="class-number">?</div>
+      <div class="result-info">
+        <div class="result-class-label">Classe AIDA</div>
+        <div class="result-prediction" id="result-prediction">Insira os 4 parâmetros acima</div>
+        <div class="result-desc" id="result-desc">Os valores medidos por ultrassonografia translabial serão classificados automaticamente conforme os cut-offs derivados dos estudos AIDA 1 e AIDA 2.</div>
+      </div>
+    </div>
+
+    <div class="confidence-section" id="confidence-section" style="display:none">
+      <div class="conf-label">Performance publicada (RF / SVM / MLP) — validação interna</div>
+      <div class="conf-bar-row">
+        <span class="conf-bar-label">RF</span>
+        <div class="conf-bar-track"><div class="conf-bar-fill rf" id="bar-rf"></div></div>
+        <span class="conf-val" id="val-rf">—</span>
+      </div>
+      <div class="conf-bar-row">
+        <span class="conf-bar-label">SVM</span>
+        <div class="conf-bar-track"><div class="conf-bar-fill svm" id="bar-svm"></div></div>
+        <span class="conf-val" id="val-svm">—</span>
+      </div>
+      <div class="conf-bar-row">
+        <span class="conf-bar-label">MLP</span>
+        <div class="conf-bar-track"><div class="conf-bar-fill mlp" id="bar-mlp"></div></div>
+        <span class="conf-val" id="val-mlp">—</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLINICAL CONTEXT -->
+  <div class="clinical-context" id="clinical-context">
+    <h3 id="ctx-title">Orientação Clínica</h3>
+    <ul id="ctx-list"></ul>
+  </div>
+
+  <!-- DISCLAIMER -->
+  <div class="disclaimer">
+    <strong>⚠ Aviso Clínico e Regulatório</strong>
+    Esta calculadora implementa a lógica de classificação baseada nos cut-offs publicados nos estudos AIDA 1 e AIDA 2 (Malvasi et al., J. Imaging 2024). Trata-se de ferramenta de apoio educacional e à decisão clínica — <strong>não substitui o julgamento médico</strong>. Os modelos de machine learning originais (RF, SVM, MLP) foram treinados em 135 nulíparas italianas com 2º estágio &gt; 3h e analgesia neuroaxial. A classificação aqui gerada baseia-se nos cut-offs determinísticos publicados, não nos pesos dos modelos originais (não disponibilizados). O algoritmo <strong>não possui aprovação regulatória</strong> (FDA/ANVISA/CE) para uso clínico autônomo. O ensaio prospectivo de validação está em andamento (NCT06664112).
+  </div>
+
+  <button class="btn-reset" onclick="resetAll()">↺ &nbsp;Limpar Todos os Campos</button>
+
+  <!-- FOOTER -->
+  <footer>
+    Implementação dos cut-offs publicados em: Malvasi A et al. J Imaging 2024, 10, 194 (AIDA 2) &amp; J Imaging 2024, 10, 107 (AIDA 1) &amp; J Clin Med 2024, 13, 6410 (Perspectiva). &nbsp;|&nbsp;
+    Ensaio registrado: ClinicalTrials.gov NCT06664112 &nbsp;|&nbsp;
+    Software original de análise: AlterixDesigner / AlterixAI v2023.2 + IBM SPSS v29 &nbsp;|&nbsp;
+    Esta interface não reproduz os modelos treinados — apenas a lógica de classificação por cut-offs determinísticos.
+  </footer>
+
+</div>
+
+<script>
+  // ─── STATE ───────────────────────────────────────────────────────────────
+  let asynclitismType = 'none';
+
+  const params = {
+    AD:  { value: null, zone: null },
+    AoP: { value: null, zone: null },
+    HSD: { value: null, zone: null },
+    MLA: { value: null, zone: null },
+  };
+
+  // ─── CUT-OFF LOGIC ───────────────────────────────────────────────────────
+  // CORRECTED: AD classification remains unchanged
+  function classifyAD(v) {
+    if (v < 65.5)  return 'green';
+    if (v <= 70.5) return 'yellow';
+    return 'red';
+  }
+
+  // CORRECTED: AoP classification now matches published cut-offs (101.5–144.5)
+  function classifyAoP(v) {
+    // Green: 101.5–144.5; Red: <101.5 or >=144.5; Yellow: borderline ±2°
+    if (v >= 101.5 && v <= 144.5) return 'green';
+    if ((v >= 99.5 && v < 101.5) || (v > 144.5 && v <= 146.5)) return 'yellow';
+    return 'red';
+  }
+
+  // CORRECTED: HSD classification now matches published cut-offs (< 19.5 mm)
+  function classifyHSD(v) {
+    if (v < 19.5)  return 'green';
+    if (v <= 21.5) return 'yellow';
+    return 'red';
+  }
+
+  // MLA classification remains unchanged
+  function classifyMLA(v) {
+    if (v <= 45)  return 'green';
+    if (v <= 65)  return 'yellow';
+    return 'red';
+  }
+
+  const classifiers = { AD: classifyAD, AoP: classifyAoP, HSD: classifyHSD, MLA: classifyMLA };
+
+  // ─── CONFIDENCE DATA per class ───────────────────────────────────────────
+  const confidenceData = {
+    0: { rf: [100, '100%'], svm: [98.5, '98.5%'], mlp: [100, '100%'],
+         prediction: 'Parto Vaginal — Desfecho Provável',
+         desc: 'Todos os parâmetros na zona verde. Predição de parto vaginal com alto valor preditivo negativo (1,00 por RF e MLP). Considerar conduta expectante com vigilância clínica contínua.',
+         ctx: [
+           'Valor preditivo negativo = 1,00 (RF e MLP) — nenhum caso de cesárea em trabalho de parto previsto com 4 parâmetros verdes na coorte de validação',
+           'Acurácia geral: RF = 100%, MLP = 100%, SVM = 98,5%',
+           'Conduta sugerida: vigilância ativa do progresso do parto; intervenção pode ser diferida com segurança',
+           'Registrar medidas para monitoramento seriado da progressão'
+         ]
+    },
+    1: { rf: [null, '—'], svm: [null, '—'], mlp: [null, '—'],
+         prediction: 'Risco Baixo-Intermediário',
+         desc: 'Um parâmetro na zona de risco. Dados insuficientes para conclusão definitiva (n reduzido nas classes 1 e 2 na coorte original). Manter vigilância clínica intensificada.',
+         ctx: [
+           'Classes 1 e 2 apresentaram n insuficiente na coorte AIDA (n=14 e n=20) — sem dados de performance publicados',
+           'Monitoramento contínuo dos 4 parâmetros a cada 30–60 min recomendado',
+           'Avaliar progressão clínica (dilatação, descida, rotação) em conjunto',
+           'Decisão baseada predominantemente no julgamento clínico'
+         ]
+    },
+    2: { rf: [null, '—'], svm: [null, '—'], mlp: [null, '—'],
+         prediction: 'Risco Intermediário',
+         desc: 'Dois parâmetros na zona de risco. Vigilância intensificada indicada. Considerar reavaliação ultrassonográfica e planejamento antecipado da via de parto.',
+         ctx: [
+           'Classes 1 e 2 com dados de performance inconclusivos — requerem maior n para validação',
+           'Avaliar progressão dos parâmetros ao longo do tempo (mínimo 2 avaliações)',
+           'Considerar preparação para parto vaginal operatório (fórceps/vácuo) se progressão mantida',
+           'Discutir com equipe médica e registrar plano de contingência'
+         ]
+    },
+    3: { rf: [92, '92%'], svm: [88, '88%'], mlp: [78, '78%'],
+         prediction: 'Alto Risco de Cesárea em Trabalho de Parto',
+         desc: 'Três parâmetros na zona de risco. RF demonstrou acurácia de 92% com F1-Score = 0,957 para esta classe. Risco elevado de cesárea em trabalho de parto — avaliação urgente indicada.',
+         ctx: [
+           'RF: acurácia = 92%, valor preditivo positivo = 91,7%, valor preditivo negativo = 100%, F1-Score = 0,957',
+           'SVM: acurácia = 88%, sensibilidade = 100% para cesárea em trabalho de parto (sem falsos negativos)',
+           'Especificidade baixa (RF = 33%) — presença de falsos positivos para cesárea em trabalho de parto esperada',
+           'Considerar discussão imediata sobre via de parto — preparar cesárea se indicado clinicamente',
+           'Avaliar assinclitismo: se AD ≥ 70,5 mm, risco adicional significativo de trauma neonatal'
+         ]
+    },
+    4: { rf: [100, '100%'], svm: [100, '100%'], mlp: [96.8, '96,8%'],
+         prediction: 'Cesárea em Trabalho de Parto — Desfecho Provável',
+         desc: 'Todos os parâmetros na zona de risco (vermelha ou amarela). Valor preditivo positivo = 1,00 por RF e SVM na validação interna. Decisão para cesárea em trabalho de parto deve ser considerada com urgência.',
+         ctx: [
+           'Valor preditivo positivo = 1,00 (RF e SVM) — 100% das predições de cesárea em trabalho de parto confirmadas pelo obstetra na coorte',
+           'Acurácia: RF = 100%, SVM = 100%, MLP = 96,8%',
+           'Cesárea em trabalho de parto indicada na ausência de contraindição ou progressão clínica inesperada',
+           'Se AD ≥ 70,5 mm: risco adicional de ruptura do tentório cerebelar e trauma neonatal — avaliar urgência da cesárea',
+           'Documentar os 4 parâmetros e a classificação AIDA no prontuário — relevância clínica e médico-legal'
+         ]
+    }
+  };
+
+  // ─── UPDATE PARAMETER ────────────────────────────────────────────────────
+  function updateParam(name) {
+    const input = document.getElementById('input-' + name);
+    const card  = document.getElementById('card-' + name);
+    const label = document.getElementById('label-' + name);
+    const chip  = document.getElementById('chip-' + name);
+    const chipVal = document.getElementById('chip-' + name + '-val');
+
+    const raw = input.value;
+    if (raw === '' || raw === null) {
+      params[name].value = null;
+      params[name].zone  = null;
+      card.className  = 'param-card';
+      label.textContent = '—';
+      chip.className  = 'summary-chip';
+      chipVal.textContent = '—';
+    } else {
+      const v = parseFloat(raw);
+      const zone = classifiers[name](v);
+      params[name].value = v;
+      params[name].zone  = zone;
+      card.className  = 'param-card zone-' + zone;
+      const unitMap = { AD: 'mm', AoP: '°', HSD: 'mm', MLA: '°' };
+      label.textContent = zone.toUpperCase();
+      chip.className  = 'summary-chip ' + zone;
+      chipVal.textContent = v + unitMap[name];
+    }
+
+    computeClass();
+  }
+
+  // ─── COMPUTE AIDA CLASS ──────────────────────────────────────────────────
+  function computeClass() {
+    const zones = [params.AD.zone, params.AoP.zone, params.HSD.zone, params.MLA.zone];
+    const filled = zones.filter(z => z !== null).length;
+
+    const panel = document.getElementById('result-panel');
+    const classNum = document.getElementById('class-number');
+    const predEl = document.getElementById('result-prediction');
+    const descEl = document.getElementById('result-desc');
+    const confSec = document.getElementById('confidence-section');
+    const ctxEl = document.getElementById('clinical-context');
+
+    if (filled < 4) {
+      panel.className = 'result-panel';
+      classNum.textContent = filled > 0 ? filled + '/4' : '?';
+      predEl.textContent = filled === 0
+        ? 'Insira os 4 parâmetros acima'
+        : `Aguardando ${4 - filled} parâmetro(s)...`;
+      descEl.textContent = 'Preencha todos os 4 campos para obter a classificação AIDA.';
+      confSec.style.display = 'none';
+      ctxEl.className = 'clinical-context';
+      panel.classList.remove('active');
+      return;
+    }
+
+    // Count non-green
+    const nonGreen = zones.filter(z => z === 'red' || z === 'yellow').length;
+    let aClass = nonGreen; // 0..4
+    if (aClass > 4) aClass = 4;
+
+    const data = confidenceData[aClass];
+
+    panel.classList.add('active');
+    panel.className = 'result-panel active class-' + aClass;
+    classNum.textContent = aClass;
+    predEl.textContent = data.prediction;
+    descEl.textContent = data.desc;
+
+    // Confidence bars
+    confSec.style.display = 'block';
+    setBar('rf',  data.rf[0],  data.rf[1]);
+    setBar('svm', data.svm[0], data.svm[1]);
+    setBar('mlp', data.mlp[0], data.mlp[1]);
+
+    // Clinical context
+    const ctxTitle = document.getElementById('ctx-title');
+    const ctxList  = document.getElementById('ctx-list');
+    ctxTitle.textContent = 'Orientação Clínica — Classe AIDA ' + aClass;
+    ctxList.innerHTML = data.ctx.map(t => `<li>${t}</li>`).join('');
+    ctxEl.className = 'clinical-context show';
+
+    // Asynclitism note
+    if (asynclitismType !== 'none' && params.AD.value !== null && params.AD.value >= 65.5) {
+      const li = document.createElement('li');
+      li.textContent = `Tipo de assinclitismo: ${asynclitismType === 'anterior' ? 'Anterior (mais frequente)' : 'Posterior (maior gravidade mecânica)'} — grau (AD=${params.AD.value}mm) é o preditor primário, o tipo é secundário.`;
+      ctxList.appendChild(li);
+    }
+  }
+
+  function setBar(id, pct, label) {
+    const bar = document.getElementById('bar-' + id);
+    const val = document.getElementById('val-' + id);
+    if (pct === null) {
+      bar.style.width = '0%';
+      val.textContent = label;
+    } else {
+      setTimeout(() => { bar.style.width = pct + '%'; }, 50);
+      val.textContent = label;
+    }
+  }
+
+  // ─── ASYNCLITISM TYPE ────────────────────────────────────────────────────
+  function setAsynclitism(type) {
+    asynclitismType = type;
+    ['ant','post','none'].forEach(t => {
+      document.getElementById('btn-' + t).classList.remove('active');
+    });
+    const map = { anterior: 'ant', posterior: 'post', none: 'none' };
+    document.getElementById('btn-' + map[type]).classList.add('active');
+    computeClass();
+  }
+
+  // ─── RESET ───────────────────────────────────────────────────────────────
+  function resetAll() {
+    ['AD','AoP','HSD','MLA'].forEach(name => {
+      document.getElementById('input-' + name).value = '';
+      updateParam(name);
+    });
+    setAsynclitism('none');
+  }
+
+  // ─── EVENT LISTENERS ─────────────────────────────────────────────────────
+  ['AD','AoP','HSD','MLA'].forEach(name => {
+    document.getElementById('input-' + name).addEventListener('input', () => updateParam(name));
+  });
+</script>
+</body>
+</html>
