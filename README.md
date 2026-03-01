@@ -1,2 +1,2 @@
-# -aida-calculator
+# aida-calculator
 Calculadora AIDA
